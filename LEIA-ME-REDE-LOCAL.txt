@@ -1,0 +1,48 @@
+BINGO AO VIVO — MODO OPCIONAL DE REDE LOCAL
+================================================
+
+IMPORTANTE
+- O painel normal do GitHub Pages continua funcionando como antes.
+- A sincronização entre celular, computador e TV funciona no MODO REDE LOCAL.
+- Esse modo não usa Supabase, Firebase ou banco de dados externo.
+- O computador principal mantém o estado em um arquivo bingo-state.json.
+- O computador precisa ficar ligado e com esta janela aberta durante o bingo.
+
+PREPARAÇÃO NO COMPUTADOR WINDOWS
+1. Baixe este repositório pelo GitHub: Code > Download ZIP.
+2. Extraia o ZIP para uma pasta no computador principal do bingo.
+3. Instale Node.js LTS pelo site oficial: https://nodejs.org
+4. Abra a pasta extraída e dê dois cliques em INICIAR-BINGO.bat.
+5. Na primeira execução, o Firewall do Windows pode perguntar sobre acesso à rede.
+   Permita o acesso em redes privadas. Não é necessário liberar em redes públicas.
+6. A janela preta mostrará endereços. Use o endereço com o IP da rede local,
+   parecido com http://192.168.0.10:8080.
+
+ABRIR OS PAINÉIS
+- Operador no computador: http://localhost:8080/
+- Operador no celular: http://IP-QUE-APARECE-NA-JANELA:8080/
+- Painel da TV: http://IP-QUE-APARECE-NA-JANELA:8080/?view=public
+- Quadro completo: http://IP-QUE-APARECE-NA-JANELA:8080/?view=board
+
+Troque IP-QUE-APARECE-NA-JANELA pelo endereço numérico mostrado no terminal.
+Todos os aparelhos precisam estar na mesma rede local. Celular no Wi-Fi e
+computadores no cabo podem funcionar juntos se o roteador permitir comunicação
+entre Wi-Fi e LAN (sem isolamento de clientes).
+
+DURANTE O EVENTO
+- Não feche a janela preta do servidor.
+- O arquivo bingo-state.json é criado automaticamente e guarda os números
+  mesmo se o servidor for fechado e aberto novamente.
+- Para encerrar, use Ctrl+C na janela preta.
+
+SE NÃO CONECTAR
+- Confira se o celular está no Wi-Fi do mesmo roteador.
+- Confira se o computador e o celular estão na mesma faixa de rede.
+- Verifique se o Firewall permitiu Node.js em rede privada.
+- Algumas redes de estabelecimento isolam Wi-Fi e cabo; nesse caso, o roteador
+  precisa permitir comunicação entre os dispositivos.
+
+SEGURANÇA
+Este servidor é destinado a uma rede local confiável durante o evento. Qualquer
+pessoa conectada à mesma rede e que conheça o endereço pode acessar e alterar
+o sorteio. Não exponha a porta 8080 diretamente à internet.
