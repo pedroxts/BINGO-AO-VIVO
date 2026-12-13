@@ -70,10 +70,10 @@ const view=new URLSearchParams(location.search).get('view')||'operator';
 const isPublic=view==='public';
 const isBoard=view==='board';
 const $=id=>document.getElementById(id);
-let state={drawn:[],updated:Date.now()};
+let state={drawn:[],updated:LAN_SYNC?0:Date.now()};
 let cameraStream=null;
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('bingo-ao-vivo-sync'):null;
-function readState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.drawn))state=s;}catch(e){}}
+function readState(){if(LAN_SYNC)return;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.drawn))state=s;}catch(e){}}
 async function saveState(){
  state.updated=Date.now();
  if(LAN_SYNC){
