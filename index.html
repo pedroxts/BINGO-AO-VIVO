@@ -65,7 +65,9 @@
 <div class="toast" id="toast"></div>
 <script>
 const KEY='bingoAoVivoStateV2';
-const view=new URLSearchParams(location.search).get('view')||'operator';\nconst isPublic=view==='public';\nconst isBoard=view==='board';
+const view=new URLSearchParams(location.search).get('view')||'operator';
+const isPublic=view==='public';
+const isBoard=view==='board';
 const $=id=>document.getElementById(id);
 let state={drawn:[],updated:Date.now()};
 let cameraStream=null;
@@ -81,6 +83,10 @@ function render(){
   $('publicLast').textContent=last?fmt(last):'--';$('publicCaption').textContent=last?'Número confirmado • '+list.length+' bola(s) chamada(s)':'Aguardando o início do bingo';
   $('publicTotal').textContent=list.length+'/90';$('publicRemaining').textContent=90-list.length;
   const recent=list.slice(-8).reverse();$('publicHistory').innerHTML=recent.length?recent.map((n,i)=>'<span class="chip '+(i===0?'latest':'')+'">'+fmt(n)+'</span>').join(''):'<span class="empty">Aguardando números...</span>';
+ }else if(isBoard){
+  $('boardTotal').textContent=list.length+'/90';$('boardRemaining').textContent=90-list.length;
+  const letters=[['B',1],['I',19],['N',37],['G',55],['O',73]];
+  $('bingoBoard').innerHTML=letters.map(([letter,start])=>'<div class="bingo-column"><div class="bingo-head">'+letter+'</div>'+Array.from({length:18},(_,i)=>start+i).map(n=>'<div class="bingo-cell '+(list.includes(n)?'called':'')+'">'+fmt(n)+'</div>').join('')+'</div>').join('');
  }else{
   $('lastBall').textContent=last?fmt(last):'--';$('lastCaption').textContent=last?'Número confirmado no sorteio':'Aguardando o primeiro número';
   $('total').textContent=list.length+'/90';$('remaining').textContent=90-list.length;
@@ -92,15 +98,34 @@ function render(){
 function draw(){const n=Number($('numberInput').value);if(!Number.isInteger(n)||n<1||n>90){notify('Digite um número entre 01 e 90.');return}if(state.drawn.includes(n)){notify('Esse número já foi chamado.');return}state.drawn.push(n);$('numberInput').value='';saveState();notify('Número '+fmt(n)+' lançado!');$('numberInput').focus()}
 function undo(){if(!state.drawn.length)return;const n=state.drawn.pop();saveState();notify('Número '+fmt(n)+' desfeito.')}
 function reset(){if(!confirm('Começar uma nova rodada? O histórico atual será apagado.'))return;state.drawn=[];saveState();notify('Nova rodada iniciada.')}
-function openPublic(){const url=location.origin+location.pathname+'?view=public';window.open(url,'_blank','noopener');}\nfunction openBoard(){const url=location.origin+location.pathname+'?view=board';window.open(url,'_blank','noopener');}
+function openPublic(){const url=location.origin+location.pathname+'?view=public';window.open(url,'_blank','noopener');}
+function openBoard(){const url=location.origin+location.pathname+'?view=board';window.open(url,'_blank','noopener');}
 async function startCamera(videoId,boxId,placeholderId,buttonId){try{if(!navigator.mediaDevices?.getUserMedia){notify('Câmera indisponível neste navegador.');return}if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const video=$(videoId);video.srcObject=cameraStream;$(boxId).classList.add('active');$(placeholderId).style.display='none';$(buttonId).textContent='Câmera ativa';}catch(e){notify('Não foi possível ativar a câmera. Verifique a permissão do Chrome.');}}
 function stopCamera(videoId,boxId,placeholderId,buttonId){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$(videoId).srcObject=null;$(boxId).classList.remove('active');$(placeholderId).style.display='block';$(buttonId).textContent='Ativar câmera';}
 if(channel)channel.onmessage=e=>acceptState(e.data);
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{acceptState(JSON.parse(e.newValue))}catch(err){}}});
 readState();
-if(isBoard){$('board').style.display='block';$('subtitle').textContent='QUADRO COMPLETO • NÚMEROS CHAMADOS';$('modePill').textContent='CONFERÊNCIA';}\nelse if(isPublic){$('public').style.display='block';$('subtitle').textContent='PAINEL PÚBLICO • TRANSMISSÃO DO SORTEIO';$('modePill').textContent='TELA DA TV';$('publicCameraBtn').addEventListener('click',()=>startCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));$('publicStopCameraBtn').addEventListener('click',()=>stopCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));}
+if(isBoard){$('board').style.display='block';$('subtitle').textContent='QUADRO COMPLETO • NÚMEROS CHAMADOS';$('modePill').textContent='CONFERÊNCIA';}
+else if(isPublic){$('public').style.display='block';$('subtitle').textContent='PAINEL PÚBLICO • TRANSMISSÃO DO SORTEIO';$('modePill').textContent='TELA DA TV';$('publicCameraBtn').addEventListener('click',()=>startCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));$('publicStopCameraBtn').addEventListener('click',()=>stopCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));}
 else{$('operator').style.display='block';$('drawBtn').addEventListener('click',draw);$('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')draw()});$('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',reset);$('openPublicBtn').addEventListener('click',openPublic);$('openBoardBtn').addEventListener('click',openBoard);$('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});$('cameraBtn').addEventListener('click',()=>startCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));$('stopCameraBtn').addEventListener('click',()=>stopCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));}
 render();
 </script>
 </body>
 </html>
+<style>
+@media(max-width:700px){
+ .top{padding:12px 14px}.logo{width:38px;height:38px}
+ main{padding:14px 11px 28px}.panel{padding:14px;border-radius:13px}
+ .layout,.public-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .control-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .control-grid input,.control-grid button{width:100%;min-height:48px}
+ .actions button{flex:1 1 145px;min-height:44px}
+ .grid90{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .num{padding:9px 2px;font-size:13px}
+ .public-number{min-height:235px;padding:16px}
+ .public-number .big{font-size:clamp(90px,25vw,150px);letter-spacing:-3px}
+ .public-side{display:flex}.public-camera{aspect-ratio:16/9;max-height:220px}
+ .stats{gap:7px}.stat{flex:1;min-width:95px;padding:8px 10px}
+ .bingo-board{gap:3px}.bingo-head{font-size:19px}.bingo-cell{min-height:29px;font-size:12px}
+}
+</style>
