@@ -65,6 +65,7 @@
 <div class="toast" id="toast"></div>
 <script>
 const KEY='bingoAoVivoStateV2';
+const LAN_SYNC=location.port==='8080' && location.protocol.startsWith('http');
 const view=new URLSearchParams(location.search).get('view')||'operator';
 const isPublic=view==='public';
 const isBoard=view==='board';
@@ -73,7 +74,31 @@ let state={drawn:[],updated:Date.now()};
 let cameraStream=null;
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('bingo-ao-vivo-sync'):null;
 function readState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.drawn))state=s;}catch(e){}}
-function saveState(){state.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(state));if(channel)channel.postMessage(state);render();}
+async function saveState(){
+ state.updated=Date.now();
+ if(LAN_SYNC){
+  try{
+   const response=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),cache:'no-store'});
+   if(!response.ok)throw new Error('Falha ao sincronizar');
+   state=await response.json();
+  }catch(e){notify('Sem conexão com o computador central.');}
+ }else{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  if(channel)channel.postMessage(state);
+ }
+ render();
+}
+async function syncFromServer(){
+ if(!LAN_SYNC)return;
+ try{
+  const response=await fetch('/api/state',{cache:'no-store'});
+  if(!response.ok)return;
+  const remote=await response.json();
+  if(remote&&Array.isArray(remote.drawn)&&Number(remote.updated||0)>Number(state.updated||0)){
+   state=remote;render();
+  }
+ }catch(e){}
+}
 function acceptState(s){if(s&&Array.isArray(s.drawn)){state=s;render();}}
 function fmt(n){return String(n).padStart(2,'0')}
 function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
@@ -105,6 +130,7 @@ function stopCamera(videoId,boxId,placeholderId,buttonId){if(cameraStream)camera
 if(channel)channel.onmessage=e=>acceptState(e.data);
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{acceptState(JSON.parse(e.newValue))}catch(err){}}});
 readState();
+if(LAN_SYNC){syncFromServer();setInterval(syncFromServer,700);}
 if(isBoard){$('board').style.display='block';$('subtitle').textContent='QUADRO COMPLETO • NÚMEROS CHAMADOS';$('modePill').textContent='CONFERÊNCIA';}
 else if(isPublic){$('public').style.display='block';$('subtitle').textContent='PAINEL PÚBLICO • TRANSMISSÃO DO SORTEIO';$('modePill').textContent='TELA DA TV';$('publicCameraBtn').addEventListener('click',()=>startCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));$('publicStopCameraBtn').addEventListener('click',()=>stopCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));}
 else{$('operator').style.display='block';$('drawBtn').addEventListener('click',draw);$('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')draw()});$('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',reset);$('openPublicBtn').addEventListener('click',openPublic);$('openBoardBtn').addEventListener('click',openBoard);$('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});$('cameraBtn').addEventListener('click',()=>startCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));$('stopCameraBtn').addEventListener('click',()=>stopCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));}
