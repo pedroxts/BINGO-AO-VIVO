@@ -6,213 +6,83 @@
 <meta name="theme-color" content="#101114">
 <title>BINGO AO VIVO</title>
 <style>
-:root{--bg:#101114;--panel:#191b20;--panel2:#20232a;--gold:#d8ad55;--gold2:#f0cf83;--text:#f5f2ea;--muted:#a7a6a1;--line:#34363d;--green:#48c78e;--red:#e16c6c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#302719 0,#101114 42%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700;transition:.15s}button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff13;background:#101114d9}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border:1px solid #876b35;border-radius:13px;display:grid;place-items:center;color:var(--gold2);font-size:22px;background:linear-gradient(145deg,#3a2d18,#171719)}
-h1{font-size:clamp(19px,3vw,27px);letter-spacing:1.8px;margin:0}.sub{color:var(--muted);font-size:12px;letter-spacing:1.5px}
-.status{border:1px solid #365b49;background:#183226;color:#8ee0b6;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:800;letter-spacing:1px}
-main{width:min(1500px,100%);margin:auto;padding:24px clamp(14px,3vw,36px) 40px}
-.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.8fr);gap:20px}
-.panel{background:linear-gradient(160deg,#1d2026,#17191e);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}
-.panel h2{font-size:14px;letter-spacing:1.3px;margin:0 0 16px;color:var(--gold2);text-transform:uppercase}
-.last{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 10px 24px;border-bottom:1px solid var(--line)}
-.last small{color:var(--muted);font-weight:700;letter-spacing:2px}
-.ball{width:clamp(112px,18vw,168px);height:clamp(112px,18vw,168px);border-radius:50%;display:grid;place-items:center;margin:14px auto;background:radial-gradient(circle at 35% 28%,#fff2c6,#e5bd68 35%,#a77b30 78%,#62451d);color:#17130b;font-size:clamp(48px,8vw,76px);font-weight:900;box-shadow:inset -9px -12px 22px #4b351b66,inset 7px 8px 18px #fff7,0 10px 28px #0008}
-#lastLabel{color:var(--muted);font-size:13px}
-.controls{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}
-.number-input{width:100%;background:#101216;border:1px solid #4a4c52;border-radius:10px;color:var(--text);padding:13px 15px;font-size:20px;font-weight:800;letter-spacing:2px}
-.primary{background:linear-gradient(135deg,var(--gold2),#b98532);color:#20180b}.primary:hover{filter:brightness(1.08)}.secondary{background:#30333b;color:var(--text);border:1px solid #484b54}.danger{background:#3b2224;color:#ffb1b1;border:1px solid #754044}
-.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
-.grid-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.grid-head h2{margin:0}.counter{color:var(--muted);font-size:12px}
-.numbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
-.num{aspect-ratio:1;background:#292c33;border:1px solid #3b3e46;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#b9bbc1;font-variant-numeric:tabular-nums}
-.num.drawn{background:linear-gradient(145deg,#e4bd6c,#b98532);color:#1b160d;border-color:#f0cf83;box-shadow:0 2px 8px #0004}
-.num.latest{outline:2px solid #fff1c2;outline-offset:1px}
-.side{display:flex;flex-direction:column;gap:20px}
-.camera-frame{aspect-ratio:16/9;background:#090a0c;border:1px solid #454750;border-radius:12px;overflow:hidden;display:grid;place-items:center;position:relative}
-video{width:100%;height:100%;object-fit:cover;display:none}
-.camera-placeholder{text-align:center;color:#858891;padding:18px}.camera-placeholder .camicon{font-size:32px;margin-bottom:7px}
-.camera-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.camera-actions button{flex:1}
-.history{max-height:260px;overflow:auto;display:flex;flex-wrap:wrap;gap:7px}
-.history span{background:#292c33;border:1px solid #41444d;border-radius:8px;padding:7px 10px;font-weight:800;font-variant-numeric:tabular-nums}
-.history .newest{border-color:var(--gold);color:var(--gold2)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
-.footer{text-align:center;color:#72747c;font-size:11px;margin-top:22px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242830;border:1px solid #555963;color:white;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0008;display:none;z-index:10}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
-@media(max-width:560px){.side{display:flex}.panel{padding:15px}.numbers{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.num{font-size:12px}.top{padding:14px}.status{font-size:10px}.controls{grid-template-columns:1fr auto}.controls button{padding:10px}}
+:root{--bg:#101114;--panel:#191c22;--panel2:#222630;--gold:#d8ad55;--gold2:#f3d48f;--text:#f7f4ec;--muted:#a9a8a2;--line:#363943;--green:#58c995;--red:#e16c6c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#3b2d18 0,#101114 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer;border:1px solid #806333;border-radius:10px;padding:11px 15px;font-weight:750;color:#17130b;background:linear-gradient(135deg,var(--gold2),var(--gold));transition:.15s}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#292d36;color:var(--text);border-color:#454a56}.danger{background:#48282a;color:#ffdede;border-color:#784247}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px clamp(14px,3vw,38px);border-bottom:1px solid #ffffff18;background:#101114df}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border:1px solid #876b35;border-radius:13px;display:grid;place-items:center;color:var(--gold2);font-size:22px;background:linear-gradient(145deg,#3a2d18,#171719)}h1{font-size:clamp(19px,3vw,26px);letter-spacing:1.5px;margin:0}.sub{color:var(--muted);font-size:11px;letter-spacing:1.4px}.pill{border:1px solid #365b49;background:#183226;color:#8ee0b6;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:800;letter-spacing:.8px}main{width:min(1450px,100%);margin:auto;padding:22px clamp(13px,3vw,34px) 40px}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.8fr);gap:18px}.panel{background:linear-gradient(155deg,#1e222a,#17191f);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 12px 35px #0003}.panel h2{margin:0 0 14px;font-size:15px;letter-spacing:1px}.muted{color:var(--muted)}.camera{background:#08090b;border:1px solid #414550;border-radius:13px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;position:relative}.camera video{width:100%;height:100%;object-fit:cover;display:none}.camera.active video{display:block}.camera .placeholder{color:#a9a8a2;text-align:center;padding:15px}.camera .camtag{position:absolute;left:10px;top:10px;background:#000b;border:1px solid #ffffff30;border-radius:7px;padding:5px 8px;font-size:10px;letter-spacing:1px}.camera-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.control-grid{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:14px}.control-grid input{min-width:0;background:#0f1116;border:1px solid #505562;border-radius:10px;padding:13px 14px;color:white;font-size:24px;font-weight:800;letter-spacing:2px}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.lastbox{display:flex;align-items:center;gap:18px;padding:16px;background:linear-gradient(120deg,#302516,#1d1c1a);border:1px solid #765b2e;border-radius:14px;margin-bottom:16px}.ball{width:104px;height:104px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 27%,#fff0c8,#e8bd65 42%,#936523 78%,#4c3519);color:#211708;font-size:43px;font-weight:950;box-shadow:inset -7px -9px 15px #0004,0 7px 22px #0007}.lastlabel{font-size:11px;letter-spacing:1.5px;color:var(--gold2);font-weight:800}.lastcaption{font-size:13px;color:var(--muted);margin-top:4px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.stat{background:#111319;border:1px solid #353a44;border-radius:10px;padding:9px 12px;min-width:110px}.stat strong{display:block;font-size:20px;color:var(--gold2)}.stat span{font-size:10px;color:var(--muted);letter-spacing:1px}.history{display:flex;flex-wrap:wrap;gap:8px}.chip{min-width:42px;text-align:center;padding:9px 8px;border-radius:9px;background:#292d36;border:1px solid #454a56;font-weight:850}.chip.latest{background:#6d5125;border-color:var(--gold);color:#fff2d0}.grid90{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.num{background:#111319;border:1px solid #353a44;border-radius:7px;text-align:center;padding:7px 2px;color:#777;font-weight:700;font-size:12px}.num.drawn{background:#4b391d;color:#f8d88f;border-color:#9b783c}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.public-main{width:min(1500px,100%);padding-top:18px}.public-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,.7fr);gap:18px;align-items:stretch}.public-number{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 38%,#49371c 0,#252018 38%,#191b20 76%);border:1px solid #8b6a32;border-radius:18px;padding:25px}.public-number .caption{color:var(--gold2);font-weight:850;letter-spacing:3px;font-size:13px}.public-number .big{font-size:clamp(110px,22vw,220px);line-height:1;font-weight:1000;letter-spacing:-7px;color:#f6d58e;text-shadow:0 8px 35px #0009;margin:13px 0}.public-number .small{color:var(--muted);font-size:13px}.public-side{display:flex;flex-direction:column;gap:14px}.public-camera{aspect-ratio:4/3}.public-camera .placeholder{font-size:13px}.public-history{min-height:130px}.public-history .chip{min-width:39px;padding:8px 6px}.public-title{text-align:center;color:var(--gold2);letter-spacing:2px;font-size:12px;font-weight:850;margin-bottom:10px}.public-footer{text-align:center;color:#777;font-size:11px;letter-spacing:1.2px;margin-top:15px}.empty{color:#777;font-size:13px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#252a32;border:1px solid #626a77;padding:10px 15px;border-radius:10px;display:none;z-index:10;box-shadow:0 8px 30px #0008}.toast.show{display:block}@media(max-width:850px){.layout,.public-grid{grid-template-columns:1fr}.public-number{min-height:270px}.public-side{display:grid;grid-template-columns:1fr 1fr}.public-camera{aspect-ratio:4/3}}@media(max-width:520px){.public-side{display:flex}.lastbox{gap:12px}.ball{width:78px;height:78px;font-size:32px}.grid90{grid-template-columns:repeat(9,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><div class="logo">✦</div><div><h1>BINGO AO VIVO</h1><div class="sub">PAINEL OFICIAL DE SORTEIO</div></div></div>
-  <div class="status">● SISTEMA PRONTO</div>
-</header>
-<main>
-  <div class="layout">
-    <section class="panel">
-      <div class="last"><small>ÚLTIMA BOLA SORTEADA</small><div class="ball" id="lastBall">--</div><div id="lastLabel">Aguardando o primeiro número</div></div>
-      <div class="controls">
-        <input class="number-input" id="numberInput" type="number" inputmode="numeric" min="1" max="90" placeholder="Digite 01 a 90" aria-label="Número da bola">
-        <button class="primary" id="drawBtn">REGISTRAR</button>
-      </div>
-      <p class="hint">Digite o número que apareceu na bola física e confirme. Números repetidos não são aceitos.</p>
-      <div class="grid-head"><h2>QUADRO DE 01 A 90</h2><span class="counter" id="counter">0 / 90 sorteadas</span></div>
-      <div class="numbers" id="numbersGrid" aria-label="Painel de números"></div>
-    </section>
-    <aside class="side">
-      <section class="panel">
-        <h2>📹 Câmera do sorteio</h2>
-        <div class="camera-frame">
-          <video id="cameraVideo" autoplay playsinline muted></video>
-          <div class="camera-placeholder" id="cameraPlaceholder"><div class="camicon">◉</div><strong>Câmera desligada</strong><div style="font-size:12px;margin-top:5px">Ative a webcam para mostrar as bolas ao público.</div></div>
-        </div>
-        <div class="camera-actions">
-          <button class="secondary" id="cameraBtn">ATIVAR CÂMERA</button>
-          <button class="secondary" id="stopCameraBtn" disabled>DESLIGAR</button>
-        </div>
-        <p class="hint">A câmera precisa de permissão do navegador. Em geral, funciona em localhost ou em um site HTTPS.</p>
-      </section>
-      <section class="panel">
-        <h2>Histórico desta rodada</h2>
-        <div class="history" id="history"><span style="color:#858891;font-weight:500">Nenhuma bola registrada.</span></div>
-        <div class="actions">
-          <button class="secondary" id="undoBtn" disabled>↶ DESFAZER</button>
-          <button class="danger" id="newRoundBtn">NOVA RODADA</button>
-        </div>
-        <div class="actions">
-          <button class="secondary" id="backupBtn">⬇ BAIXAR BACKUP</button>
-          <button class="secondary" id="restoreBtn">⬆ RESTAURAR BACKUP</button>
-          <input id="backupFile" type="file" accept="application/json,.json" hidden>
-        </div>
-        <p class="hint">Faça o backup antes do evento e ao terminar cada rodada. O arquivo permite recuperar os números neste ou em outro computador.</p>
-      </section>
-      <section class="panel">
-        <h2>Apresentação</h2>
-        <button class="primary" id="fullscreenBtn" style="width:100%">⛶ TELA CHEIA</button>
-        <p class="hint">Use a tela cheia para exibir o painel em uma TV ou projetor.</p>
-      </section>
-    </aside>
-  </div>
-  <div class="footer">BINGO AO VIVO • Os dados desta rodada são salvos neste navegador.</div>
+<header class="top"><div class="brand"><div class="logo">✦</div><div><h1>BINGO AO VIVO</h1><div class="sub" id="subtitle">CENTRAL DE OPERAÇÃO</div></div></div><div class="pill" id="modePill">OPERADOR</div></header>
+<main id="operator" style="display:none">
+ <div class="layout">
+  <section class="panel">
+   <h2>CONTROLE DO SORTEIO</h2>
+   <div class="lastbox"><div class="ball" id="lastBall">--</div><div><div class="lastlabel">ÚLTIMA BOLA CHAMADA</div><div class="lastcaption" id="lastCaption">Aguardando o primeiro número</div></div></div>
+   <div class="control-grid"><input id="numberInput" type="number" min="1" max="90" placeholder="01–90" inputmode="numeric" aria-label="Número sorteado"><button id="drawBtn">LANÇAR BOLA</button></div>
+   <p class="hint">Digite um número de 01 a 90 e confirme. Números repetidos não são aceitos.</p>
+   <div class="stats"><div class="stat"><strong id="total">0/90</strong><span>BOLAS CHAMADAS</span></div><div class="stat"><strong id="remaining">90</strong><span>RESTANTES</span></div></div>
+   <div class="actions"><button class="secondary" id="undoBtn">↶ Desfazer último</button><button class="secondary" id="openPublicBtn">▣ Abrir painel da TV</button><button class="secondary" id="fullBtn">Tela cheia</button><button class="danger" id="resetBtn">Nova rodada</button></div>
+  </section>
+  <section class="panel">
+   <h2>CÂMERA DA BOLA</h2>
+   <div class="camera" id="cameraBox"><video id="cameraVideo" autoplay playsinline muted></video><div class="placeholder" id="cameraPlaceholder">A câmera aparecerá aqui.<br>Conecte uma webcam ou use a câmera disponível.</div><span class="camtag">AO VIVO</span></div>
+   <div class="camera-controls"><button id="cameraBtn">Ativar câmera</button><button class="secondary" id="stopCameraBtn">Desligar</button></div>
+   <p class="hint">A câmera do painel público também pode ser ativada na própria aba da TV.</p>
+  </section>
+ </div>
+ <section class="panel" style="margin-top:18px"><div class="row"><h2>QUADRO DE NÚMEROS — 01 A 90</h2><span class="muted" style="font-size:12px">Os números chamados ficam destacados</span></div><div class="grid90" id="grid90"></div></section>
+ <section class="panel" style="margin-top:18px"><h2>HISTÓRICO DE NÚMEROS CHAMADOS</h2><div class="history" id="operatorHistory"><span class="empty">Nenhuma bola chamada ainda.</span></div></section>
 </main>
-<div class="toast" id="toast" role="status"></div>
+<main id="public" class="public-main" style="display:none">
+ <div class="public-title">ACOMPANHAMENTO DO SORTEIO</div>
+ <div class="public-grid">
+  <section class="public-number"><div class="caption">NÚMERO SORTEADO</div><div class="big" id="publicLast">--</div><div class="small" id="publicCaption">Aguardando o início do bingo</div></section>
+  <aside class="public-side">
+   <section class="panel"><h2>IMAGEM DA BOLA</h2><div class="camera public-camera" id="publicCameraBox"><video id="publicCameraVideo" autoplay playsinline muted></video><div class="placeholder" id="publicCameraPlaceholder">Visualização da bola<br>Ative a câmera para exibir.</div><span class="camtag">AO VIVO</span></div><div class="camera-controls"><button id="publicCameraBtn">Ativar câmera</button><button class="secondary" id="publicStopCameraBtn">Desligar</button></div></section>
+   <section class="panel public-history"><h2>ÚLTIMAS BOLAS</h2><div class="history" id="publicHistory"><span class="empty">Aguardando números...</span></div></section>
+  </aside>
+ </div>
+ <div class="stats" style="justify-content:center;margin-top:18px"><div class="stat"><strong id="publicTotal">0/90</strong><span>BOLAS CHAMADAS</span></div><div class="stat"><strong id="publicRemaining">90</strong><span>RESTANTES</span></div></div>
+ <div class="public-footer">BINGO AO VIVO • BOA SORTE A TODOS</div>
+</main>
+<div class="toast" id="toast"></div>
 <script>
-(() => {
-  const KEY = 'bingo-ao-vivo-v1';
-  let drawn = [];
-  let stream = null;
-  const $ = id => document.getElementById(id);
-  const grid = $('numbersGrid');
-  const input = $('numberInput');
-
-  function load() {
-    try {
-      const data = JSON.parse(localStorage.getItem(KEY) || '{"drawn":[]}');
-      drawn = Array.isArray(data.drawn) ? data.drawn.filter(n => Number.isInteger(n) && n >= 1 && n <= 90).filter((n,i,a) => a.indexOf(n) === i) : [];
-    } catch { drawn = []; }
-  }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({version:1, drawn, updatedAt:new Date().toISOString()}));
-    } catch {
-      toast('ATENÇÃO: não foi possível salvar no navegador. Baixe um backup.');
-    }
-  }
-  function downloadBackup() {
-    const backup = {app:'BINGO AO VIVO', version:1, exportedAt:new Date().toISOString(), drawn};
-    const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `backup-bingo-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    toast('Backup baixado. Guarde esse arquivo em local seguro.');
-  }
-  async function restoreBackup(file) {
-    try {
-      const data = JSON.parse(await file.text());
-      if (!data || !Array.isArray(data.drawn)) throw new Error('Formato inválido');
-      const restored = data.drawn;
-      if (restored.some(n => !Number.isInteger(n) || n < 1 || n > 90) ||
-          new Set(restored).size !== restored.length) throw new Error('Números inválidos');
-      if (!confirm(`Restaurar ${restored.length} número(s) deste backup? A rodada atual será substituída.`)) return;
-      drawn = restored.slice();
-      save(); render(); toast('Backup restaurado com sucesso.');
-    } catch {
-      toast('Não foi possível restaurar. Selecione um backup válido do Bingo ao Vivo.');
-    } finally {
-      $('backupFile').value = '';
-    }
-  }
-  function toast(message) {
-    const el = $('toast'); el.textContent = message; el.style.display = 'block';
-    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.style.display = 'none', 2600);
-  }
-  function render() {
-    grid.innerHTML = '';
-    for (let n=1;n<=90;n++) {
-      const el = document.createElement('div');
-      el.className = 'num' + (drawn.includes(n) ? ' drawn' : '') + (drawn[drawn.length-1] === n ? ' latest' : '');
-      el.textContent = String(n).padStart(2,'0');
-      el.title = drawn.includes(n) ? 'Já sorteada' : 'Ainda não sorteada';
-      grid.appendChild(el);
-    }
-    $('counter').textContent = `${drawn.length} / 90 sorteadas`;
-    $('lastBall').textContent = drawn.length ? String(drawn[drawn.length-1]).padStart(2,'0') : '--';
-    $('lastLabel').textContent = drawn.length ? `Bola registrada • ${drawn.length}ª da rodada` : 'Aguardando o primeiro número';
-    $('undoBtn').disabled = drawn.length === 0;
-    const hist = $('history'); hist.innerHTML = '';
-    if (!drawn.length) { const empty=document.createElement('span'); empty.textContent='Nenhuma bola registrada.'; empty.style.cssText='color:#858891;font-weight:500'; hist.appendChild(empty); }
-    else [...drawn].reverse().forEach((n,i) => { const chip=document.createElement('span'); chip.textContent=String(n).padStart(2,'0'); if(i===0) chip.className='newest'; hist.appendChild(chip); });
-  }
-  function register() {
-    const n = Number(input.value);
-    if (!input.value.trim() || !Number.isInteger(n) || n < 1 || n > 90) { toast('Digite um número inteiro entre 01 e 90.'); input.focus(); return; }
-    if (drawn.includes(n)) { toast(`A bola ${String(n).padStart(2,'0')} já foi registrada.`); input.select(); return; }
-    drawn.push(n); save(); render(); input.value=''; input.focus(); toast(`Bola ${String(n).padStart(2,'0')} registrada!`);
-  }
-  $('drawBtn').addEventListener('click', register);
-  input.addEventListener('keydown', e => { if(e.key === 'Enter') register(); });
-  $('undoBtn').addEventListener('click', () => { if(!drawn.length) return; const n=drawn.pop(); save(); render(); toast(`Bola ${String(n).padStart(2,'0')} removida do histórico.`); });
-  $('newRoundBtn').addEventListener('click', () => {
-    if (!drawn.length) { toast('Ainda não há números nesta rodada.'); return; }
-    if (confirm('Começar uma nova rodada? Recomendamos baixar um backup antes. A rodada atual será substituída.')) {
-      drawn=[]; save(); render(); toast('Nova rodada iniciada.');
-    }
-  });
-  $('backupBtn').addEventListener('click', downloadBackup);
-  $('restoreBtn').addEventListener('click', () => $('backupFile').click());
-  $('backupFile').addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    if (file) restoreBackup(file);
-  });
-  $('fullscreenBtn').addEventListener('click', async () => {
-    try { if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
-    catch { toast('Não foi possível ativar a tela cheia neste navegador.'); }
-  });
-  async function startCamera() {
-    if (!navigator.mediaDevices?.getUserMedia) { toast('Câmera indisponível. Abra em localhost ou em um site HTTPS.'); return; }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
-      $('cameraVideo').srcObject = stream; $('cameraVideo').style.display='block'; $('cameraPlaceholder').style.display='none';
-      $('cameraBtn').disabled=true; $('stopCameraBtn').disabled=false; toast('Câmera ativada.');
-    } catch (err) {
-      const msg = err.name === 'NotAllowedError' ? 'Permita o acesso à câmera nas configurações do navegador.' : 'Não foi possível acessar a câmera.';
-      toast(msg);
-    }
-  }
-  function stopCamera() {
-    if(stream) stream.getTracks().forEach(track=>track.stop());
-    stream=null; $('cameraVideo').srcObject=null; $('cameraVideo').style.display='none'; $('cameraPlaceholder').style.display='block';
-    $('cameraBtn').disabled=false; $('stopCameraBtn').disabled=true;
-  }
-  $('cameraBtn').addEventListener('click', startCamera);
-  $('stopCameraBtn').addEventListener('click', stopCamera);
-  window.addEventListener('beforeunload', () => { if(stream) stream.getTracks().forEach(track=>track.stop()); });
-  load(); render();
-})();
+const KEY='bingoAoVivoStateV2';
+const isPublic=new URLSearchParams(location.search).get('view')==='public';
+const $=id=>document.getElementById(id);
+let state={drawn:[],updated:Date.now()};
+let cameraStream=null;
+const channel=('BroadcastChannel' in window)?new BroadcastChannel('bingo-ao-vivo-sync'):null;
+function readState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.drawn))state=s;}catch(e){}}
+function saveState(){state.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(state));if(channel)channel.postMessage(state);render();}
+function acceptState(s){if(s&&Array.isArray(s.drawn)){state=s;render();}}
+function fmt(n){return String(n).padStart(2,'0')}
+function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function render(){
+ const list=state.drawn, last=list.length?list[list.length-1]:null;
+ if(isPublic){
+  $('publicLast').textContent=last?fmt(last):'--';$('publicCaption').textContent=last?'Número confirmado • '+list.length+' bola(s) chamada(s)':'Aguardando o início do bingo';
+  $('publicTotal').textContent=list.length+'/90';$('publicRemaining').textContent=90-list.length;
+  const recent=list.slice(-8).reverse();$('publicHistory').innerHTML=recent.length?recent.map((n,i)=>'<span class="chip '+(i===0?'latest':'')+'">'+fmt(n)+'</span>').join(''):'<span class="empty">Aguardando números...</span>';
+ }else{
+  $('lastBall').textContent=last?fmt(last):'--';$('lastCaption').textContent=last?'Número confirmado no sorteio':'Aguardando o primeiro número';
+  $('total').textContent=list.length+'/90';$('remaining').textContent=90-list.length;
+  $('undoBtn').disabled=!list.length;$('drawBtn').disabled=list.length>=90;
+  $('operatorHistory').innerHTML=list.length?list.slice().reverse().map(n=>'<span class="chip '+(n===last?'latest':'')+'">'+fmt(n)+'</span>').join(''):'<span class="empty">Nenhuma bola chamada ainda.</span>';
+  $('grid90').innerHTML=Array.from({length:90},(_,i)=>i+1).map(n=>'<div class="num '+(list.includes(n)?'drawn':'')+'">'+fmt(n)+'</div>').join('');
+ }
+}
+function draw(){const n=Number($('numberInput').value);if(!Number.isInteger(n)||n<1||n>90){notify('Digite um número entre 01 e 90.');return}if(state.drawn.includes(n)){notify('Esse número já foi chamado.');return}state.drawn.push(n);$('numberInput').value='';saveState();notify('Número '+fmt(n)+' lançado!');$('numberInput').focus()}
+function undo(){if(!state.drawn.length)return;const n=state.drawn.pop();saveState();notify('Número '+fmt(n)+' desfeito.')}
+function reset(){if(!confirm('Começar uma nova rodada? O histórico atual será apagado.'))return;state.drawn=[];saveState();notify('Nova rodada iniciada.')}
+function openPublic(){const url=location.origin+location.pathname+'?view=public';window.open(url,'_blank','noopener');}
+async function startCamera(videoId,boxId,placeholderId,buttonId){try{if(!navigator.mediaDevices?.getUserMedia){notify('Câmera indisponível neste navegador.');return}if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const video=$(videoId);video.srcObject=cameraStream;$(boxId).classList.add('active');$(placeholderId).style.display='none';$(buttonId).textContent='Câmera ativa';}catch(e){notify('Não foi possível ativar a câmera. Verifique a permissão do Chrome.');}}
+function stopCamera(videoId,boxId,placeholderId,buttonId){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$(videoId).srcObject=null;$(boxId).classList.remove('active');$(placeholderId).style.display='block';$(buttonId).textContent='Ativar câmera';}
+if(channel)channel.onmessage=e=>acceptState(e.data);
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{acceptState(JSON.parse(e.newValue))}catch(err){}}});
+readState();
+if(isPublic){$('public').style.display='block';$('subtitle').textContent='PAINEL PÚBLICO • TRANSMISSÃO DO SORTEIO';$('modePill').textContent='TELA DA TV';$('publicCameraBtn').addEventListener('click',()=>startCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));$('publicStopCameraBtn').addEventListener('click',()=>stopCamera('publicCameraVideo','publicCameraBox','publicCameraPlaceholder','publicCameraBtn'));}
+else{$('operator').style.display='block';$('drawBtn').addEventListener('click',draw);$('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')draw()});$('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',reset);$('openPublicBtn').addEventListener('click',openPublic);$('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});$('cameraBtn').addEventListener('click',()=>startCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));$('stopCameraBtn').addEventListener('click',()=>stopCamera('cameraVideo','cameraBox','cameraPlaceholder','cameraBtn'));}
+render();
 </script>
 </body>
 </html>
